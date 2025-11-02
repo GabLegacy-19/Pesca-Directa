@@ -1,7 +1,9 @@
 package proyecto.demo.pesca_directa.model;
+
 import java.util.Date;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @Document(collection = "productos")
@@ -13,25 +15,38 @@ public class ProductosModel {
     private String especie;
     private String descripcion;
     private Double precio;
-    private Double peso_kg;
-    private String foto_url;
-    private Date fecha_publicacion;
-    private EstadoProducto estado;
-    private String pescador_id;  // Referencia al ID del pescador
+    private Double pesoKg;
+    private String fotoUrl;
+    private Date fechaPublicacion;  // Cambiado a Date
+    private EstadoProducto estado;  // Usando enum
 
-    // Enum para el estado
     public enum EstadoProducto {
         DISPONIBLE,
         VENDIDO
     }
 
-    // Constructor
+    @DBRef
+    private UsuariosModel pescador;
+
+    // Constructor vacío necesario
     public ProductosModel() {
-        this.fecha_publicacion = new Date();
+        this.fechaPublicacion = new Date();
         this.estado = EstadoProducto.DISPONIBLE;
     }
 
-    // Getters y Setters
+    // Constructor modificado
+    public ProductosModel(String nombre, String especie, String descripcion, Double precio, Double pesoKg, String fotoUrl, UsuariosModel pescador) {
+        this.nombre = nombre;
+        this.especie = especie;
+        this.descripcion = descripcion;
+        this.precio = precio;
+        this.pesoKg = pesoKg;
+        this.fotoUrl = fotoUrl;
+        this.fechaPublicacion = new Date();
+        this.estado = EstadoProducto.DISPONIBLE;
+        this.pescador = pescador;
+    }
+
     public String getId() {
         return id;
     }
@@ -72,28 +87,28 @@ public class ProductosModel {
         this.precio = precio;
     }
 
-    public Double getPeso_kg() {
-        return peso_kg;
+    public Double getPesoKg() {
+        return pesoKg;
     }
 
-    public void setPeso_kg(Double peso_kg) {
-        this.peso_kg = peso_kg;
+    public void setPesoKg(Double pesoKg) {
+        this.pesoKg = pesoKg;
     }
 
-    public String getFoto_url() {
-        return foto_url;
+    public String getFotoUrl() {
+        return fotoUrl;
     }
 
-    public void setFoto_url(String foto_url) {
-        this.foto_url = foto_url;
+    public void setFotoUrl(String fotoUrl) {
+        this.fotoUrl = fotoUrl;
     }
 
-    public Date getFecha_publicacion() {
-        return fecha_publicacion;
+    public Date getFechaPublicacion() {
+        return fechaPublicacion;
     }
 
-    public void setFecha_publicacion(Date fecha_publicacion) {
-        this.fecha_publicacion = fecha_publicacion;
+    public void setFechaPublicacion(Date fechaPublicacion) {
+        this.fechaPublicacion = fechaPublicacion;
     }
 
     public EstadoProducto getEstado() {
@@ -104,11 +119,14 @@ public class ProductosModel {
         this.estado = estado;
     }
 
-    public String getPescador_id() {
-        return pescador_id;
+    public UsuariosModel getPescador() {
+        return pescador;
     }
 
-    public void setPescador_id(String pescador_id) {
-        this.pescador_id = pescador_id;
+    public void setPescador(UsuariosModel pescador) {
+        this.pescador = pescador;
     }
+
+    
+
 }

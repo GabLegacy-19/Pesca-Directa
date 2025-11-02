@@ -1,29 +1,81 @@
 package proyecto.demo.pesca_directa.model;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
+import java.util.Date;
 import java.util.List;
-import java.time.Instant;
+
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 @Document(collection = "pedidos")
 public class PedidosModel {
     @Id
-    private int id;
-    private int cliente_id;
-    private List<Item> productos;
+    private String id;
+
+    @DBRef
+    private UsuariosModel cliente; // referencia a usuario
+
+    private List<ItemPedidoModel> productos;
     private Double total;
-    private EstadoPedido estado;
-    private Instant fecha_pedido;
-
-    public static class Item {
-        private int producto_id;
-        private int cantidad_kg;
-        private Double subototal;
+    private String estado; // pendiente, enviado, entregado
+    private Date fecha;
+    
+    public PedidosModel(String id, UsuariosModel cliente, List<ItemPedidoModel> productos, Double total, String estado,
+            Date fecha) {
+        this.id = id;
+        this.cliente = cliente;
+        this.productos = productos;
+        this.total = total;
+        this.estado = estado;
+        this.fecha = fecha;
     }
 
-    public enum EstadoPedido {
-        PENDIENTE,
-        EN_PROCESO,
-        COMPLETADO,
-        CANCELADO
+    public String getId() {
+        return id;
     }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public UsuariosModel getCliente() {
+        return cliente;
+    }
+
+    public void setCliente(UsuariosModel cliente) {
+        this.cliente = cliente;
+    }
+
+    public List<ItemPedidoModel> getProductos() {
+        return productos;
+    }
+
+    public void setProductos(List<ItemPedidoModel> productos) {
+        this.productos = productos;
+    }
+
+    public Double getTotal() {
+        return total;
+    }
+
+    public void setTotal(Double total) {
+        this.total = total;
+    }
+
+    public String getEstado() {
+        return estado;
+    }
+
+    public void setEstado(String estado) {
+        this.estado = estado;
+    }
+
+    public Date getFecha() {
+        return fecha;
+    }
+
+    public void setFecha(Date fecha) {
+        this.fecha = fecha;
+    }
+
+    
 }

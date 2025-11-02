@@ -9,7 +9,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @Document(collection = "pedidos")
 public class PedidosModel {
     @Id
-    private String id;
+    private String pedidoID;
 
     @DBRef
     private UsuariosModel cliente; // referencia a usuario
@@ -19,9 +19,9 @@ public class PedidosModel {
     private String estado; // pendiente, enviado, entregado
     private Date fecha;
     
-    public PedidosModel(String id, UsuariosModel cliente, List<ItemPedidoModel> productos, Double total, String estado,
+    public PedidosModel(String pedidoID, UsuariosModel cliente, List<ItemPedidoModel> productos, Double total, String estado,
             Date fecha) {
-        this.id = id;
+        this.pedidoID = pedidoID;
         this.cliente = cliente;
         this.productos = productos;
         this.total = total;
@@ -29,12 +29,12 @@ public class PedidosModel {
         this.fecha = fecha;
     }
 
-    public String getId() {
-        return id;
+    public String getPedidoID() {
+        return pedidoID;
     }
 
-    public void setId(String id) {
-        this.id = id;
+    public void setPedidoID(String pedidoID) {
+        this.pedidoID = pedidoID;
     }
 
     public UsuariosModel getCliente() {

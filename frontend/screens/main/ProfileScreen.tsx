@@ -1,92 +1,210 @@
-
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { User, Mail, Phone, MapPin, Anchor, LogOut, Save } from 'lucide-react';
+import { 
+  User, 
+  Phone, 
+  MapPin, 
+  Fish, 
+  Bell, 
+  Shield, 
+  Moon, 
+  LogOut, 
+  ChevronLeft,
+  ChevronRight
+} from 'lucide-react';
 import { UserRole } from '../../types';
 
 const ProfileScreen: React.FC = () => {
   const { user, logout } = useAuth();
-  const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({
-      nombre: user?.nombre || '',
-      telefono: user?.telefono || '',
-      ubicacion: user?.ubicacion || '',
-      experiencia: user?.experiencia || '',
-  });
+  const navigate = useNavigate();
 
   if (!user) {
-    return null; // Should not happen if routed correctly
+    return null;
   }
-  
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      const { name, value } = e.target;
-      setFormData(prev => ({ ...prev, [name]: value }));
-  };
 
-  const handleSaveChanges = () => {
-      // In a real app, call an API to update user profile
-      console.log("Saving changes:", formData);
-      setIsEditing(false);
-      // You would also update the user in the AuthContext here
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
   };
-
 
   return (
-    <div>
-      <header className="bg-ocean-blue p-4 shadow-md">
-        <h1 className="text-xl font-bold text-white text-center">Mi Perfil</h1>
-      </header>
-      <main className="p-4 bg-off-white">
-        <div className="bg-white p-6 rounded-lg shadow-md text-center">
-            <User size={64} className="mx-auto text-turquoise-light bg-sea-foam p-3 rounded-full"/>
-            <h2 className="text-2xl font-bold text-ocean-blue mt-4">{user.nombre}</h2>
-            <p className="text-gray-500">{user.email}</p>
-            <span className="mt-2 inline-block bg-turquoise-light text-white text-sm font-semibold px-3 py-1 rounded-full capitalize">{user.role}</span>
-        </div>
-        
-        <div className="bg-white p-6 rounded-lg shadow-md mt-4">
-            <h3 className="text-lg font-bold text-ocean-blue mb-4">Información de Contacto</h3>
-            <div className="space-y-4">
-                <div className="flex items-center">
-                    <User className="text-turquoise-light mr-4" />
-                    {isEditing ? <input name="nombre" value={formData.nombre} onChange={handleInputChange} className="w-full border-b-2" /> : <span className="text-gray-700">{formData.nombre}</span>}
-                </div>
-                 <div className="flex items-center">
-                    <Mail className="text-turquoise-light mr-4" />
-                    <span className="text-gray-700">{user.email}</span>
-                </div>
-                <div className="flex items-center">
-                    <Phone className="text-turquoise-light mr-4" />
-                    {isEditing ? <input name="telefono" value={formData.telefono} onChange={handleInputChange} className="w-full border-b-2" placeholder="Número de teléfono"/> : <span className="text-gray-700">{formData.telefono || 'No especificado'}</span>}
-                </div>
-                 <div className="flex items-center">
-                    <MapPin className="text-turquoise-light mr-4" />
-                    {isEditing ? <input name="ubicacion" value={formData.ubicacion} onChange={handleInputChange} className="w-full border-b-2" placeholder="Ubicación"/> : <span className="text-gray-700">{formData.ubicacion || 'No especificado'}</span>}
-                </div>
-                {user.role === UserRole.PESCADOR && (
-                     <div className="flex items-center">
-                        <Anchor className="text-turquoise-light mr-4" />
-                        {isEditing ? <textarea name="experiencia" value={formData.experiencia} onChange={handleInputChange} className="w-full border-b-2" placeholder="Experiencia"/> : <span className="text-gray-700">{formData.experiencia || 'No especificado'}</span>}
-                    </div>
-                )}
-            </div>
-            
-            {isEditing ? (
-                 <button onClick={handleSaveChanges} className="mt-6 w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-md transition-colors flex items-center justify-center">
-                    <Save className="mr-2" size={18}/> Guardar Cambios
-                </button>
-            ) : (
-                <button onClick={() => setIsEditing(true)} className="mt-6 w-full bg-sea-foam hover:bg-turquoise-light hover:text-white text-ocean-blue font-bold py-2 px-4 rounded-md transition-colors">
-                    Editar Perfil
-                </button>
-            )}
-
-        </div>
-
-        <button onClick={logout} className="mt-6 w-full bg-coral-accent hover:bg-opacity-90 text-white font-bold py-2 px-4 rounded-md transition-colors flex items-center justify-center">
-          <LogOut className="mr-2" size={18}/> Cerrar Sesión
+    <div className="min-h-screen bg-[#121C21] pb-20">
+      {/* Header */}
+      <header className="bg-[#1A2B33] p-4 flex items-center border-b border-[#243D47]">
+        <button 
+          onClick={() => navigate(-1)}
+          className="p-2 hover:bg-[#243D47] rounded-lg transition-colors"
+        >
+          <ChevronLeft size={24} className="text-white" />
         </button>
-      </main>
+        <h1 className="flex-1 text-xl font-bold text-white text-center mr-10">
+          Perfil
+        </h1>
+      </header>
+
+      {/* Profile Header */}
+      <div className="p-6 text-center">
+        <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-[#91B8C9] to-[#243D47] p-1">
+          <div className="w-full h-full rounded-full bg-[#1A2B33] flex items-center justify-center overflow-hidden">
+            <img
+              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(user.nombre)}&background=91B8C9&color=fff&size=128`}
+              alt={user.nombre}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+        <h2 className="text-2xl font-bold text-white mb-1">
+          Hola, {user.nombre}
+        </h2>
+        <p className="text-[#91B8C9] text-sm">
+          {user.email}
+        </p>
+      </div>
+
+      {/* Información Personal */}
+      <div className="px-4 mb-6">
+        <h3 className="text-white font-semibold mb-3 px-2">
+          Información Personal
+        </h3>
+        <div className="bg-[#1A2B33] rounded-xl overflow-hidden border border-[#243D47]">
+          {/* Teléfono */}
+          <div className="flex items-center p-4 border-b border-[#243D47]">
+            <div className="w-10 h-10 rounded-lg bg-[#243D47] flex items-center justify-center mr-3">
+              <Phone size={20} className="text-[#91B8C9]" />
+            </div>
+            <div className="flex-1">
+              <p className="text-xs text-[#91B8C9] mb-0.5">Teléfono</p>
+              <p className="text-white font-medium">
+                {user.telefono || 'No especificado'}
+              </p>
+            </div>
+          </div>
+
+          {/* Dirección */}
+          <div className="flex items-center p-4">
+            <div className="w-10 h-10 rounded-lg bg-[#243D47] flex items-center justify-center mr-3">
+              <MapPin size={20} className="text-[#91B8C9]" />
+            </div>
+            <div className="flex-1">
+              <p className="text-xs text-[#91B8C9] mb-0.5">Dirección de Envío</p>
+              <p className="text-white font-medium text-sm">
+                {user.ubicacion || 'No especificado'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Preferencias (solo para clientes) */}
+      {user.role === UserRole.CLIENTE && (
+        <div className="px-4 mb-6">
+          <h3 className="text-white font-semibold mb-3 px-2">
+            Preferencias
+          </h3>
+          <div className="bg-[#1A2B33] rounded-xl overflow-hidden border border-[#243D47]">
+            <button className="w-full flex items-center p-4 hover:bg-[#243D47] transition-colors">
+              <div className="w-10 h-10 rounded-lg bg-[#243D47] flex items-center justify-center mr-3">
+                <Fish size={20} className="text-[#91B8C9]" />
+              </div>
+              <span className="flex-1 text-left text-white font-medium">
+                Tipos de Pescado Favoritos
+              </span>
+              <ChevronRight size={20} className="text-[#91B8C9]" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Configuración */}
+      <div className="px-4 mb-6">
+        <h3 className="text-white font-semibold mb-3 px-2">
+          Configuración
+        </h3>
+        <div className="bg-[#1A2B33] rounded-xl overflow-hidden border border-[#243D47]">
+          {/* Notificaciones */}
+          <button className="w-full flex items-center p-4 border-b border-[#243D47] hover:bg-[#243D47] transition-colors">
+            <div className="w-10 h-10 rounded-lg bg-[#243D47] flex items-center justify-center mr-3">
+              <Bell size={20} className="text-[#91B8C9]" />
+            </div>
+            <span className="flex-1 text-left text-white font-medium">
+              Notificaciones
+            </span>
+            <ChevronRight size={20} className="text-[#91B8C9]" />
+          </button>
+
+          {/* Privacidad */}
+          <button className="w-full flex items-center p-4 border-b border-[#243D47] hover:bg-[#243D47] transition-colors">
+            <div className="w-10 h-10 rounded-lg bg-[#243D47] flex items-center justify-center mr-3">
+              <Shield size={20} className="text-[#91B8C9]" />
+            </div>
+            <span className="flex-1 text-left text-white font-medium">
+              Privacidad
+            </span>
+            <ChevronRight size={20} className="text-[#91B8C9]" />
+          </button>
+
+          {/* Modo Oscuro */}
+          <div className="flex items-center p-4">
+            <div className="w-10 h-10 rounded-lg bg-[#243D47] flex items-center justify-center mr-3">
+              <Moon size={20} className="text-[#91B8C9]" />
+            </div>
+            <span className="flex-1 text-left text-white font-medium">
+              Modo Oscuro
+            </span>
+            <div className="relative">
+              <input
+                type="checkbox"
+                checked={true}
+                readOnly
+                className="sr-only peer"
+              />
+              <div className="w-11 h-6 bg-[#91B8C9] rounded-full peer peer-focus:ring-2 peer-focus:ring-[#91B8C9]/50">
+                <div className="absolute top-0.5 right-0.5 w-5 h-5 bg-white rounded-full transition-transform"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Botones de acción */}
+      <div className="px-4 space-y-3">
+        {/* Editar Perfil */}
+        <button 
+          onClick={() => {/* Navegar a editar perfil */}}
+          className="w-full bg-[#243D47] hover:bg-[#2a4a56] text-white font-semibold py-3.5 rounded-xl transition-colors"
+        >
+          Editar Perfil
+        </button>
+
+        {/* Cerrar Sesión */}
+        <button 
+          onClick={handleLogout}
+          className="w-full bg-[#1A2B33] hover:bg-red-500/20 text-white font-semibold py-3.5 rounded-xl transition-colors flex items-center justify-center gap-2 border border-[#243D47] hover:border-red-500/30"
+        >
+          <LogOut size={20} />
+          Cerrar Sesión
+        </button>
+      </div>
+
+      {/* Información adicional para pescadores */}
+      {user.role === UserRole.PESCADOR && user.experiencia && (
+        <div className="px-4 mt-6">
+          <div className="bg-[#1A2B33] rounded-xl p-4 border border-[#243D47]">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-full bg-[#243D47] flex items-center justify-center">
+                <Fish size={24} className="text-[#91B8C9]" />
+              </div>
+              <div>
+                <p className="text-xs text-[#91B8C9] mb-0.5">Experiencia</p>
+                <p className="text-white font-semibold">
+                  {user.experiencia}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

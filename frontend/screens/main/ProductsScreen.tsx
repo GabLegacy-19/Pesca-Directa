@@ -60,7 +60,6 @@ const ProductsScreen: React.FC = () => {
 
     const handleAddToCart = (product: Product) => {
         addToCart(product, 1);
-        // Maybe show a toast notification here
     };
 
     return (

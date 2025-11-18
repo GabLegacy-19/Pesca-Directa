@@ -13,11 +13,30 @@ const LoginScreen: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Si es pescador, validar contra localStorage
+    if (role === UserRole.PESCADOR) {
+      const pescadoresGuardados = localStorage.getItem('pescadores');
+      const pescadores = pescadoresGuardados ? JSON.parse(pescadoresGuardados) : [];
+      
+      const pescadorEncontrado = pescadores.find(
+        (p: any) => p.correo === email && p.password === password
+      );
+
+      if (pescadorEncontrado) {
+        localStorage.setItem('currentPescador', JSON.stringify(pescadorEncontrado));
+        navigate('/inicio-pescador');
+        return;
+      } else {
+        alert('Credenciales incorrectas');
+        return;
+      }
+    }
+
     try {
       await login(email, password, role);
       navigate('/app/home');
     } catch (err) {
-      // Error is handled in context, just preventing navigation
       console.error(err);
     }
   };

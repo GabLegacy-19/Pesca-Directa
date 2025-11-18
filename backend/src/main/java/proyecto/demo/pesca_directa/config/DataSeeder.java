@@ -18,18 +18,30 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (usuarioRepository.count() == 0) {
-            UsuariosModel u = new UsuariosModel();
-            u.setNombre("Pescador Prueba");
-            u.setCorreo("pescador@correo.com");
-            u.setPassword("123456");
-            u.setTelefono("999999999");
-            u.setRol("pescador");
-            u.setUbicacion("Lima");
-            u.setExperiencia(5);
-            u.setFechaRegistro("2024-01-01");
-            usuarioRepository.save(u);
+            // Usuario pescador
+            UsuariosModel pescador = new UsuariosModel();
+            pescador.setNombre("Pescador Prueba");
+            pescador.setCorreo("pescador@correo.com");
+            pescador.setPassword("123456");
+            pescador.setTelefono("999999999");
+            pescador.setRol("pescador");
+            pescador.setUbicacion("Lima");
+            pescador.setExperiencia(5);
+            pescador.setFechaRegistro("2024-01-01");
+            usuarioRepository.save(pescador);
 
-            System.out.println("✅ Usuario de prueba insertado correctamente");
+            // Usuario cliente
+            UsuariosModel cliente = new UsuariosModel();
+            cliente.setNombre("Cliente Prueba");
+            cliente.setCorreo("cliente@correo.com");
+            cliente.setPassword("123456");
+            cliente.setTelefono("888888888");
+            cliente.setRol("cliente");
+            cliente.setUbicacion("Callao");
+            cliente.setFechaRegistro("2024-01-01");
+            usuarioRepository.save(cliente);
+
+            System.out.println("✅ Usuarios de prueba insertados correctamente");
         } else {
             System.out.println("ℹ️ Datos de usuario ya existen, no se insertó nada.");
         }

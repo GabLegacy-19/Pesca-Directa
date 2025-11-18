@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import proyecto.demo.pesca_directa.model.LoginRequest;
 import proyecto.demo.pesca_directa.model.UsuariosModel;
 import proyecto.demo.pesca_directa.services.UsuariosService;
 
@@ -89,5 +90,19 @@ public class UsuariosController {
     @GetMapping("/exists/{correo}")
     public ResponseEntity<Boolean> existsUsuarioByCorreo(@PathVariable String correo) {
         return ResponseEntity.ok(usuariosService.existsByCorreo(correo));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<UsuariosModel> login(@RequestBody LoginRequest loginRequest) {
+        try {
+            UsuariosModel usuario = usuariosService.login(
+                loginRequest.getCorreo(), 
+                loginRequest.getPassword(), 
+                loginRequest.getRol()
+            );
+            return ResponseEntity.ok(usuario);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
     }
 }

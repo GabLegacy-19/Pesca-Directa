@@ -1,6 +1,9 @@
 import { User, UserRole, Product, Order, OrderStatus, Review, CartItem } from '../types';
 
-// MOCK DATABASE
+// Configuración de la API
+const API_BASE_URL = 'http://localhost:8080/api';
+
+// MOCK DATABASE (mantener para productos/pedidos por ahora)
 const mockUsers: User[] = [
   { id: '1', email: 'cliente@test.com', role: UserRole.CLIENTE, nombre: 'Juan Cliente', telefono: '123456789', ubicacion: 'Lima, Peru' },
   { id: '2', email: 'pescador@test.com', role: UserRole.PESCADOR, nombre: 'Pedro Pescador', telefono: '987654321', ubicacion: 'Callao, Peru', experiencia: '15 años en alta mar' },
@@ -27,25 +30,89 @@ const mockReviews: Review[] = [
 // MOCK API FUNCTIONS
 const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
+// Función de login REAL conectada al backend
 export const mockLogin = async (email: string, pass: string, role: UserRole): Promise<User> => {
-  await delay(500);
-  // Relaxed login logic for easier testing: find user by email only.
-  const user = mockUsers.find(u => u.email === email);
-  if (user) {
-    // In a real app, you'd also verify the password hash and perhaps the role.
-    return user;
+  try {
+    const response = await fetch(`${API_BASE_URL}/usuarios/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        correo: email,
+        password: pass,
+        rol: role.toLowerCase(), // Convertir a minúscula para coincidir con el backend
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error('Credenciales incorrectas o rol inválido.');
+    }
+
+    const usuario = await response.json();
+    
+    // Mapear el objeto del backend al formato del frontend
+    return {
+      id: usuario.id,
+      email: usuario.correo,
+      nombre: usuario.nombre,
+      role: usuario.rol === 'pescador' ? UserRole.PESCADOR : UserRole.CLIENTE,
+      telefono: usuario.telefono,
+      ubicacion: usuario.ubicacion,
+      experiencia: usuario.experiencia ? `${usuario.experiencia} años` : undefined,
+    };
+  } catch (error) {
+    console.error('Error en login:', error);
+    throw new Error('Credenciales incorrectas o rol inválido.');
   }
-  throw new Error('Credenciales incorrectas o rol inválido.');
 };
 
+// Función de registro REAL conectada al backend
 export const mockRegister = async (email: string, pass: string, nombre: string, role: UserRole): Promise<User> => {
-  await delay(500);
-  if (mockUsers.some(u => u.email === email)) {
+  try {
+    // Primero verificar si el correo ya existe
+    const existsResponse = await fetch(`${API_BASE_URL}/usuarios/exists/${encodeURIComponent(email)}`);
+    const exists = await existsResponse.json();
+    
+    if (exists) {
       throw new Error('El correo ya está registrado.');
+    }
+
+    // Crear el nuevo usuario
+    const response = await fetch(`${API_BASE_URL}/usuarios`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        nombre: nombre,
+        correo: email,
+        password: pass,
+        rol: role.toLowerCase(),
+        fechaRegistro: new Date().toISOString().split('T')[0],
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error('Error al registrar el usuario.');
+    }
+
+    const usuario = await response.json();
+
+    // Mapear el objeto del backend al formato del frontend
+    return {
+      id: usuario.id,
+      email: usuario.correo,
+      nombre: usuario.nombre,
+      role: usuario.rol === 'pescador' ? UserRole.PESCADOR : UserRole.CLIENTE,
+      telefono: usuario.telefono,
+      ubicacion: usuario.ubicacion,
+      experiencia: usuario.experiencia ? `${usuario.experiencia} años` : undefined,
+    };
+  } catch (error: any) {
+    console.error('Error en registro:', error);
+    throw error;
   }
-  const newUser: User = { id: String(mockUsers.length + 1), email, nombre, role };
-  mockUsers.push(newUser);
-  return newUser;
 };
 
 export const getProducts = async (): Promise<Product[]> => {

@@ -13,11 +13,7 @@ const LoginScreen: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-<<<<<<< Updated upstream
-    // Si es pescador, validar contra localStorage
-=======
->>>>>>> Stashed changes
+
     if (role === UserRole.PESCADOR) {
       const pescadoresGuardados = localStorage.getItem('pescadores');
       const pescadores = pescadoresGuardados ? JSON.parse(pescadoresGuardados) : [];

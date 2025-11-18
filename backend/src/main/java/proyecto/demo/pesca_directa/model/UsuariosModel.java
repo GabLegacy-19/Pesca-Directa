@@ -16,11 +16,9 @@ public class UsuariosModel {
     private Integer experiencia;
     private String fechaRegistro;
 
-    //Constructor vacio
     public UsuariosModel() {
     }
 
-    //Constructor
     public UsuariosModel(String id, String nombre, String correo, String password, String telefono, String rol,
             String ubicacion, Integer experiencia, String fechaRegistro) {
         this.id = id;

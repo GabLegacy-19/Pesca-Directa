@@ -70,11 +70,26 @@ const RegisterScreen: React.FC = () => {
               </div>
             </>
           )}
+<<<<<<< Updated upstream
+=======
+
+          {role === UserRole.PESCADOR && (
+            <div className="mb-6 p-4 bg-turquoise-light bg-opacity-10 border border-turquoise-light rounded-md">
+              <p className="text-ocean-blue text-sm text-center">
+                Al hacer clic en "Continuar", serás redirigido al formulario especial de registro para pescadores.
+              </p>
+            </div>
+          )}
+>>>>>>> Stashed changes
           
           {error && <p className="text-coral-accent text-sm mb-4 text-center">{error}</p>}
 
           <button type="submit" disabled={loading} className="w-full bg-ocean-blue hover:bg-turquoise-light text-white font-bold py-2 px-4 rounded-md focus:outline-none focus:shadow-outline transition-colors duration-300 flex items-center justify-center disabled:bg-gray-400">
+<<<<<<< Updated upstream
             {loading ? <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div> : <><PlusCircle className="mr-2" size={18} /> {role === UserRole.PESCADOR ? 'Continuar' : 'Registrarme'}</>}
+=======
+            {loading ? <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div> : <><PlusCircle className="mr-2" size={18} /> {role === UserRole.PESCADOR ? 'Continuar al Registro de Pescador' : 'Registrarme'}</>}
+>>>>>>> Stashed changes
           </button>
           
           <p className="text-center text-sm text-gray-600 mt-6">

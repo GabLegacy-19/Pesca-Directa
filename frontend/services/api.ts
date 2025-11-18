@@ -68,7 +68,7 @@ export const mockLogin = async (email: string, pass: string, role: UserRole): Pr
 };
 
 // Función de registro REAL conectada al backend
-export const mockRegister = async (email: string, pass: string, nombre: string, role: UserRole): Promise<User> => {
+export const mockRegister = async (email: string, pass: string, nombre: string, role: UserRole, telefono: string, ubicacion: string, distrito: string): Promise<User> => {
   try {
     // Primero verificar si el correo ya existe
     const existsResponse = await fetch(`${API_BASE_URL}/usuarios/exists/${encodeURIComponent(email)}`);

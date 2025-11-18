@@ -9,5 +9,4 @@ public class PescaDirectaApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(PescaDirectaApplication.class, args);
 	}
-
 }

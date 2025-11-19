@@ -5,13 +5,18 @@ import org.springframework.data.mongodb.core.mapping.DBRef;
 public class ItemPedidoModel {
     @DBRef
     private ProductosModel producto;
-    private Double cantidadKg;
+    private Integer cantidad;
+    private Double precioUnitario;
     private Double subtotal;
-    
-    public ItemPedidoModel(ProductosModel producto, Double cantidadKg, Double subtotal) {
+
+    public ItemPedidoModel() {
+    }
+
+    public ItemPedidoModel(ProductosModel producto, Integer cantidad) {
         this.producto = producto;
-        this.cantidadKg = cantidadKg;
-        this.subtotal = subtotal;
+        this.cantidad = cantidad;
+        this.precioUnitario = producto.getPrecio();
+        this.subtotal = precioUnitario * cantidad;
     }
 
     public ProductosModel getProducto() {
@@ -22,12 +27,20 @@ public class ItemPedidoModel {
         this.producto = producto;
     }
 
-    public Double getCantidadKg() {
-        return cantidadKg;
+    public Integer getCantidad() {
+        return cantidad;
     }
 
-    public void setCantidadKg(Double cantidadKg) {
-        this.cantidadKg = cantidadKg;
+    public void setCantidad(Integer cantidad) {
+        this.cantidad = cantidad;
+    }
+
+    public Double getPrecioUnitario() {
+        return precioUnitario;
+    }
+
+    public void setPrecioUnitario(Double precioUnitario) {
+        this.precioUnitario = precioUnitario;
     }
 
     public Double getSubtotal() {

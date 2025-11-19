@@ -16,31 +16,32 @@ public class ProductosModel {
     private String descripcion;
     private Double precio;
     private Double pesoKg;
+    private Integer cantidadDisponible;
     private String fotoUrl;
-    private Date fechaPublicacion;  // Cambiado a Date
-    private EstadoProducto estado;  // Usando enum
+    private Date fechaPublicacion;
+    private EstadoProducto estado;
 
     public enum EstadoProducto {
         DISPONIBLE,
+        AGOTADO,
         VENDIDO
     }
 
     @DBRef
     private UsuariosModel pescador;
 
-    // Constructor vacío necesario
     public ProductosModel() {
         this.fechaPublicacion = new Date();
         this.estado = EstadoProducto.DISPONIBLE;
     }
 
-    // Constructor modificado
-    public ProductosModel(String nombre, String especie, String descripcion, Double precio, Double pesoKg, String fotoUrl, UsuariosModel pescador) {
+    public ProductosModel(String nombre, String especie, String descripcion, Double precio, Double pesoKg, Integer cantidadDisponible, String fotoUrl, UsuariosModel pescador) {
         this.nombre = nombre;
         this.especie = especie;
         this.descripcion = descripcion;
         this.precio = precio;
         this.pesoKg = pesoKg;
+        this.cantidadDisponible = cantidadDisponible;
         this.fotoUrl = fotoUrl;
         this.fechaPublicacion = new Date();
         this.estado = EstadoProducto.DISPONIBLE;
@@ -93,6 +94,14 @@ public class ProductosModel {
 
     public void setPesoKg(Double pesoKg) {
         this.pesoKg = pesoKg;
+    }
+
+    public Integer getCantidadDisponible() {
+        return cantidadDisponible;
+    }
+
+    public void setCantidadDisponible(Integer cantidadDisponible) {
+        this.cantidadDisponible = cantidadDisponible;
     }
 
     public String getFotoUrl() {

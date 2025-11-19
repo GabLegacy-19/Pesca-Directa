@@ -12,7 +12,7 @@ public class PedidosModel {
     private String pedidoID;
 
     @DBRef
-    private UsuariosModel cliente; // referencia a usuario
+    private UsuariosModel cliente;
 
     private List<ItemPedidoModel> productos;
     private Double total;

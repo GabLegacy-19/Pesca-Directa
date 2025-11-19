@@ -12,7 +12,10 @@ public class ResenaModel {
     private String id;
 
     @DBRef
-    private ProductosModel producto;  // Cambiado de Producto a ProductosModel
+    private ProductosModel producto;
+
+    @DBRef
+    private UsuariosModel pescador;
 
     @DBRef
     private UsuariosModel cliente;
@@ -26,10 +29,10 @@ public class ResenaModel {
         this.fecha = new Date();
     }
 
-    // Constructor existente modificado
-    public ResenaModel(String id, ProductosModel producto, UsuariosModel cliente, Integer calificacion, String comentario) {
+    public ResenaModel(String id, ProductosModel producto, UsuariosModel pescador, UsuariosModel cliente, Integer calificacion, String comentario) {
         this.id = id;
         this.producto = producto;
+        this.pescador = pescador;
         this.cliente = cliente;
         this.calificacion = calificacion;
         this.comentario = comentario;
@@ -50,6 +53,14 @@ public class ResenaModel {
 
     public void setProducto(ProductosModel producto) {
         this.producto = producto;
+    }
+
+    public UsuariosModel getPescador() {
+        return pescador;
+    }
+
+    public void setPescador(UsuariosModel pescador) {
+        this.pescador = pescador;
     }
 
     public UsuariosModel getCliente() {

@@ -1,5 +1,6 @@
 package proyecto.demo.pesca_directa.repository;
 
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.data.mongodb.repository.MongoRepository;
@@ -20,4 +21,12 @@ public interface PedidosRepository extends MongoRepository<PedidosModel, String>
     // Buscar pedidos por pescador y estado
     @Query("{'productos.producto.pescador.$id': ?0, 'estado': ?1}")
     List<PedidosModel> findPedidosByPescadorIdAndEstado(String pescadorId, String estado);
+    
+    // NUEVO: Para estadísticas del pescador - pedidos completados
+    @Query("{'productos.producto.pescador.$id': ?0, 'estado': 'ENTREGADO'}")
+    List<PedidosModel> findPedidosEntregadosByPescadorId(String pescadorId);
+    
+    // NUEVO: Pedidos en un rango de fechas para reportes
+    @Query("{'productos.producto.pescador.$id': ?0, 'fecha': {$gte: ?1, $lte: ?2}}")
+    List<PedidosModel> findPedidosByPescadorIdAndFechaBetween(String pescadorId, Date desde, Date hasta);
 }

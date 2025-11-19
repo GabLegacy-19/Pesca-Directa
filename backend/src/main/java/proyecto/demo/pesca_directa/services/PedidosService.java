@@ -1,87 +1,75 @@
 package proyecto.demo.pesca_directa.services;
 
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
-import proyecto.demo.pesca_directa.model.PedidosModel;
+import proyecto.demo.pesca_directa.model.*;
 import proyecto.demo.pesca_directa.repository.PedidosRepository;
+import proyecto.demo.pesca_directa.repository.UsuariosRepository;
 
 @Service
 public class PedidosService {
-
-    private final PedidosRepository repo;
-
+    
     @Autowired
-    public PedidosService(PedidosRepository repo) {
-        this.repo = repo;
-    }
-
-    public List<PedidosModel> getAll() {
-        return repo.findAll();
-    }
-
-    public Optional<PedidosModel> getById(String id) {
-        return repo.findById(id);
-    }
-
-    public PedidosModel create(PedidosModel pedido) {
-        if (pedido.getCliente() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cliente es requerido");
+    private PedidosRepository pedidosRepository;
+    
+    @Autowired
+    private NotificacionService notificacionService;
+    
+    @Autowired
+    private UsuariosRepository usuariosRepository;
+    
+    // Crear un nuevo pedido
+    public PedidosModel crearPedido(PedidosModel pedido) {
+        pedido.setEstado("pendiente");
+        pedido.setFecha(new Date());
+        
+        // Guardar el pedido
+        PedidosModel pedidoGuardado = pedidosRepository.save(pedido);
+        
+        // Obtener los pescadores involucrados y crear notificaciones
+        Set<UsuariosModel> pescadores = pedido.getProductos().stream()
+            .map(item -> item.getProducto().getPescador())
+            .collect(Collectors.toSet());
+        
+        for (UsuariosModel pescador : pescadores) {
+            notificacionService.crearNotificacionNuevoPedido(pedidoGuardado, pescador);
         }
-        if (pedido.getProductos() == null || pedido.getProductos().isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El pedido debe contener al menos un producto");
-        }
-        if (pedido.getTotal() == null || pedido.getTotal() < 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Total inválido");
-        }
-        if (pedido.getFecha() == null) {
-            pedido.setFecha(new Date());
-        }
-        return repo.save(pedido);
+        
+        return pedidoGuardado;
     }
-
-    public PedidosModel update(String id, PedidosModel changes) {
-        PedidosModel existing = repo.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido no encontrado"));
-
-        if (changes.getCliente() != null) existing.setCliente(changes.getCliente());
-        if (changes.getProductos() != null) existing.setProductos(changes.getProductos());
-        if (changes.getTotal() != null) existing.setTotal(changes.getTotal());
-        if (changes.getEstado() != null) existing.setEstado(changes.getEstado());
-        if (changes.getFecha() != null) existing.setFecha(changes.getFecha());
-
-        existing.setPedidoID(existing.getPedidoID());
-
-        return repo.save(existing);
+    
+    // Obtener pedidos de un pescador específico
+    public List<PedidosModel> obtenerPedidosPorPescador(String pescadorId) {
+        return pedidosRepository.findPedidosByPescadorId(pescadorId);
     }
-
-    public void deleteById(String id) {
-        if (!repo.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Pedido no encontrado");
-        }
-        repo.deleteById(id);
+    
+    // Obtener pedidos de un pescador por estado
+    public List<PedidosModel> obtenerPedidosPorPescadorYEstado(String pescadorId, String estado) {
+        return pedidosRepository.findPedidosByPescadorIdAndEstado(pescadorId, estado);
     }
-
-    public List<PedidosModel> findByPedidoID(String pedidoID) {
-        return repo.findByPedidoID(pedidoID);
+    
+    // Actualizar estado del pedido
+    public PedidosModel actualizarEstadoPedido(String pedidoId, String nuevoEstado) {
+        PedidosModel pedido = pedidosRepository.findById(pedidoId)
+            .orElseThrow(() -> new RuntimeException("Pedido no encontrado"));
+        
+        pedido.setEstado(nuevoEstado);
+        return pedidosRepository.save(pedido);
     }
-
-    public List<PedidosModel> findByClienteId(String clienteId) {
-        return repo.findAll().stream()
-            .filter(p -> p.getCliente() != null && clienteId.equals(p.getCliente().getId()))
-            .collect(Collectors.toList());
+    
+    // Obtener todos los pedidos
+    public List<PedidosModel> obtenerTodosPedidos() {
+        return pedidosRepository.findAll();
     }
-
-    public List<PedidosModel> findByEstado(String estado) {
-        return repo.findAll().stream()
-            .filter(p -> p.getEstado() != null && p.getEstado().equalsIgnoreCase(estado))
-            .collect(Collectors.toList());
+    
+    // Obtener pedidos por cliente
+    public List<PedidosModel> obtenerPedidosPorCliente(String clienteId) {
+        UsuariosModel cliente = usuariosRepository.findById(clienteId)
+            .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+        return pedidosRepository.findByCliente(cliente);
     }
 }

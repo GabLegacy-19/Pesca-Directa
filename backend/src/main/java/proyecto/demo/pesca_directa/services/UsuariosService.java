@@ -86,26 +86,4 @@ public class UsuariosService {
     public List<UsuariosModel> searchByNombre(String nombre) {
         return repo.findByNombreContainingIgnoreCase(nombre);
     }
-
-    public UsuariosModel login(String correo, String password, String rol) {
-        Optional<UsuariosModel> usuario = repo.findByCorreo(correo);
-        
-        if (usuario.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales incorrectas");
-        }
-        
-        UsuariosModel user = usuario.get();
-        
-        // Validar contraseña (comparación básica, sin encriptación por ahora)
-        if (!user.getPassword().equals(password)) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales incorrectas");
-        }
-        
-        // Validar rol
-        if (!user.getRol().equalsIgnoreCase(rol)) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Rol inválido");
-        }
-        
-        return user;
-    }
 }

@@ -16,10 +16,20 @@ public class PedidosModel {
 
     private List<ItemPedidoModel> productos;
     private Double total;
-    private String estado; // pendiente, enviado, entregado
+    private EstadoPedido estado;
     private Date fecha;
     
-    public PedidosModel(String pedidoID, UsuariosModel cliente, List<ItemPedidoModel> productos, Double total, String estado,
+    public enum EstadoPedido {
+        PENDIENTE,
+        ENVIADO,
+        ENTREGADO,
+        CANCELADO
+    }
+    
+    public PedidosModel() {
+    }
+    
+    public PedidosModel(String pedidoID, UsuariosModel cliente, List<ItemPedidoModel> productos, Double total, EstadoPedido estado,
             Date fecha) {
         this.pedidoID = pedidoID;
         this.cliente = cliente;
@@ -61,11 +71,11 @@ public class PedidosModel {
         this.total = total;
     }
 
-    public String getEstado() {
+    public EstadoPedido getEstado() {
         return estado;
     }
 
-    public void setEstado(String estado) {
+    public void setEstado(EstadoPedido estado) {
         this.estado = estado;
     }
 
@@ -77,5 +87,4 @@ public class PedidosModel {
         this.fecha = fecha;
     }
 
-    
 }

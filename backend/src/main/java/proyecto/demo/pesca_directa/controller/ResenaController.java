@@ -54,6 +54,27 @@ public class ResenaController {
         return ResponseEntity.ok(resenas);
     }
 
+    // NUEVO: Obtener reseñas de un pescador
+    @GetMapping("/pescador/{pescadorId}")
+    public ResponseEntity<List<ResenaModel>> getResenasByPescador(@PathVariable String pescadorId) {
+        List<ResenaModel> resenas = resenaService.obtenerResenasPorPescador(pescadorId);
+        return ResponseEntity.ok(resenas);
+    }
+
+    // NUEVO: Obtener promedio de calificación del pescador
+    @GetMapping("/pescador/{pescadorId}/promedio")
+    public ResponseEntity<PromedioResponse> getPromedioCalificacion(@PathVariable String pescadorId) {
+        Double promedio = resenaService.calcularPromedioCalificacionPescador(pescadorId);
+        return ResponseEntity.ok(new PromedioResponse(promedio));
+    }
+
+    // NUEVO: Obtener estadísticas completas del pescador
+    @GetMapping("/pescador/{pescadorId}/estadisticas")
+    public ResponseEntity<ResenaService.EstadisticasResenas> getEstadisticas(@PathVariable String pescadorId) {
+        ResenaService.EstadisticasResenas stats = resenaService.obtenerEstadisticasResenasPescador(pescadorId);
+        return ResponseEntity.ok(stats);
+    }
+
     @GetMapping("/calificacion/{minima}")
     public ResponseEntity<List<ResenaModel>> getResenasByCalificacionMinima(@PathVariable Integer minima) {
         List<ResenaModel> resenas = resenaService.findByCalificacionMin(minima);
@@ -82,5 +103,22 @@ public class ResenaController {
     public ResponseEntity<Void> deleteResena(@PathVariable String id) {
         resenaService.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // Clase interna para respuesta de promedio
+    static class PromedioResponse {
+        private Double promedio;
+
+        public PromedioResponse(Double promedio) {
+            this.promedio = promedio;
+        }
+
+        public Double getPromedio() {
+            return promedio;
+        }
+
+        public void setPromedio(Double promedio) {
+            this.promedio = promedio;
+        }
     }
 }

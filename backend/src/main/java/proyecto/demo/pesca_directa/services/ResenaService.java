@@ -1,5 +1,6 @@
 package proyecto.demo.pesca_directa.services;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -8,13 +9,22 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import proyecto.demo.pesca_directa.model.ProductosModel;
 import proyecto.demo.pesca_directa.model.ResenaModel;
+import proyecto.demo.pesca_directa.repository.ProductoRepository;
 import proyecto.demo.pesca_directa.repository.ResenaRepository;
+import proyecto.demo.pesca_directa.repository.UsuariosRepository;
 
 @Service
 public class ResenaService {
 
     private final ResenaRepository repo;
+    
+    @Autowired
+    private ProductoRepository productoRepository;
+    
+    @Autowired
+    private UsuariosRepository usuariosRepository;
 
     @Autowired
     public ResenaService(ResenaRepository repo) {
@@ -39,6 +49,14 @@ public class ResenaService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Calificación válida 0-5");
             }
         }
+        
+        // NUEVO: Asignar automáticamente el pescador desde el producto
+        ProductosModel producto = productoRepository.findById(resena.getProducto().getId())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado"));
+        
+        resena.setPescador(producto.getPescador());
+        resena.setFecha(new Date());
+        
         return repo.save(resena);
     }
 
@@ -76,5 +94,55 @@ public class ResenaService {
 
     public List<ResenaModel> findByProductoOrderByFechaDesc(String productoId) {
         return repo.findByProducto_IdOrderByFechaDesc(productoId);
+    }
+
+    // NUEVO: Obtener reseñas de un pescador específico
+    public List<ResenaModel> obtenerResenasPorPescador(String pescadorId) {
+        return repo.findByPescador_IdOrderByFechaDesc(pescadorId);
+    }
+
+    // NUEVO: Calcular promedio de calificación del pescador
+    public Double calcularPromedioCalificacionPescador(String pescadorId) {
+        List<ResenaModel> resenas = repo.findByPescador_Id(pescadorId);
+        
+        if (resenas.isEmpty()) {
+            return 0.0;
+        }
+        
+        double suma = resenas.stream()
+            .mapToInt(ResenaModel::getCalificacion)
+            .average()
+            .orElse(0.0);
+        
+        return Math.round(suma * 100.0) / 100.0; // Redondear a 2 decimales
+    }
+
+    // NUEVO: Obtener estadísticas de reseñas del pescador
+    public EstadisticasResenas obtenerEstadisticasResenasPescador(String pescadorId) {
+        List<ResenaModel> resenas = repo.findByPescador_Id(pescadorId);
+        
+        EstadisticasResenas stats = new EstadisticasResenas();
+        stats.totalResenas = resenas.size();
+        stats.promedioCalificacion = calcularPromedioCalificacionPescador(pescadorId);
+        
+        // Contar por calificación
+        stats.calificacion5 = (int) resenas.stream().filter(r -> r.getCalificacion() == 5).count();
+        stats.calificacion4 = (int) resenas.stream().filter(r -> r.getCalificacion() == 4).count();
+        stats.calificacion3 = (int) resenas.stream().filter(r -> r.getCalificacion() == 3).count();
+        stats.calificacion2 = (int) resenas.stream().filter(r -> r.getCalificacion() == 2).count();
+        stats.calificacion1 = (int) resenas.stream().filter(r -> r.getCalificacion() == 1).count();
+        
+        return stats;
+    }
+
+    // Clase interna para estadísticas
+    public static class EstadisticasResenas {
+        public int totalResenas;
+        public double promedioCalificacion;
+        public int calificacion5;
+        public int calificacion4;
+        public int calificacion3;
+        public int calificacion2;
+        public int calificacion1;
     }
 }

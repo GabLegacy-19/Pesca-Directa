@@ -56,7 +56,10 @@ public class UsuariosService {
         if (changes.getRol() != null) existing.setRol(changes.getRol());
         if (changes.getUbicacion() != null) existing.setUbicacion(changes.getUbicacion());
         if (changes.getExperiencia() != null) existing.setExperiencia(changes.getExperiencia());
-        if (changes.getFechaRegistro() != null) existing.setFechaRegistro(changes.getFechaRegistro());
+        if (changes.getDireccionEnvio() != null) existing.setDireccionEnvio(changes.getDireccionEnvio());
+        if (changes.getDistrito() != null) existing.setDistrito(changes.getDistrito());
+        if (changes.getTipoEmbarcacion() != null) existing.setTipoEmbarcacion(changes.getTipoEmbarcacion());
+        if (changes.getNumeroLicenciaPesca() != null) existing.setNumeroLicenciaPesca(changes.getNumeroLicenciaPesca());
 
         return repo.save(existing);
     }
@@ -85,5 +88,17 @@ public class UsuariosService {
 
     public List<UsuariosModel> searchByNombre(String nombre) {
         return repo.findByNombreContainingIgnoreCase(nombre);
+    }
+
+    // Obtener perfil completo del pescador
+    public UsuariosModel obtenerPerfilPescador(String pescadorId) {
+        UsuariosModel usuario = repo.findById(pescadorId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pescador no encontrado"));
+
+        if (!"PESCADOR".equals(usuario.getRol())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El usuario no es pescador");
+        }
+
+        return usuario;
     }
 }

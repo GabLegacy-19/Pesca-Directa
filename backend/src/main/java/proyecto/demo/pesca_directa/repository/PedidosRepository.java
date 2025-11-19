@@ -18,15 +18,15 @@ public interface PedidosRepository extends MongoRepository<PedidosModel, String>
     @Query("{'productos.producto.pescador.$id': ?0}")
     List<PedidosModel> findPedidosByPescadorId(String pescadorId);
     
-    // Buscar pedidos por pescador y estado
+    // Buscar pedidos por pescador y estado (acepta string del enum)
     @Query("{'productos.producto.pescador.$id': ?0, 'estado': ?1}")
     List<PedidosModel> findPedidosByPescadorIdAndEstado(String pescadorId, String estado);
     
-    // NUEVO: Para estadísticas del pescador - pedidos completados
+    // CORREGIR: El enum guarda el valor "ENTREGADO" no "entregado"
     @Query("{'productos.producto.pescador.$id': ?0, 'estado': 'ENTREGADO'}")
     List<PedidosModel> findPedidosEntregadosByPescadorId(String pescadorId);
     
-    // NUEVO: Pedidos en un rango de fechas para reportes
+    // Pedidos en un rango de fechas para reportes
     @Query("{'productos.producto.pescador.$id': ?0, 'fecha': {$gte: ?1, $lte: ?2}}")
     List<PedidosModel> findPedidosByPescadorIdAndFechaBetween(String pescadorId, Date desde, Date hasta);
 }

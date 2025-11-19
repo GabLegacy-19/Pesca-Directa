@@ -3,8 +3,16 @@ package proyecto.demo.pesca_directa.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import proyecto.demo.pesca_directa.model.PedidosModel;
 import proyecto.demo.pesca_directa.services.PedidosService;
@@ -17,11 +25,18 @@ public class PedidosController {
     @Autowired
     private PedidosService pedidosService;
     
-    // Crear nuevo pedido
-    @PostMapping
-    public ResponseEntity<PedidosModel> crearPedido(@RequestBody PedidosModel pedido) {
-        PedidosModel nuevoPedido = pedidosService.crearPedido(pedido);
-        return ResponseEntity.ok(nuevoPedido);
+    // Crear pedido desde el carrito
+    @PostMapping("/crear-desde-carrito/{clienteId}")
+    public ResponseEntity<PedidosModel> crearPedidoDesdeCarrito(@PathVariable String clienteId) {
+        PedidosModel pedido = pedidosService.crearPedidoDesdeCarrito(clienteId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(pedido);
+    }
+    
+    // Obtener todos los pedidos
+    @GetMapping
+    public ResponseEntity<List<PedidosModel>> obtenerTodosPedidos() {
+        List<PedidosModel> pedidos = pedidosService.obtenerTodosPedidos();
+        return ResponseEntity.ok(pedidos);
     }
     
     // Obtener pedidos de un pescador
@@ -44,8 +59,9 @@ public class PedidosController {
     @PutMapping("/{pedidoId}/estado")
     public ResponseEntity<PedidosModel> actualizarEstado(
             @PathVariable String pedidoId, 
-            @RequestBody EstadoRequest estadoRequest) {
-        PedidosModel pedido = pedidosService.actualizarEstadoPedido(pedidoId, estadoRequest.getEstado());
+            @RequestParam String nuevoEstado,
+            @RequestParam String pescadorId) {
+        PedidosModel pedido = pedidosService.actualizarEstadoPedido(pedidoId, nuevoEstado, pescadorId);
         return ResponseEntity.ok(pedido);
     }
     
@@ -54,18 +70,5 @@ public class PedidosController {
     public ResponseEntity<List<PedidosModel>> obtenerPedidosPorCliente(@PathVariable String clienteId) {
         List<PedidosModel> pedidos = pedidosService.obtenerPedidosPorCliente(clienteId);
         return ResponseEntity.ok(pedidos);
-    }
-    
-    // Clase interna para el request de estado
-    static class EstadoRequest {
-        private String estado;
-        
-        public String getEstado() {
-            return estado;
-        }
-        
-        public void setEstado(String estado) {
-            this.estado = estado;
-        }
     }
 }

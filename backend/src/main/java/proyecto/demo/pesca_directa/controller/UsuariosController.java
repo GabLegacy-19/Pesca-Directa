@@ -16,8 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import proyecto.demo.pesca_directa.model.LoginRequest;
 import proyecto.demo.pesca_directa.model.UsuariosModel;
+import proyecto.demo.pesca_directa.services.AuthService;
 import proyecto.demo.pesca_directa.services.UsuariosService;
 
 @RestController
@@ -26,10 +26,24 @@ import proyecto.demo.pesca_directa.services.UsuariosService;
 public class UsuariosController {
 
     private final UsuariosService usuariosService;
+    
+    @Autowired
+    private AuthService authService;
 
     @Autowired
     public UsuariosController(UsuariosService usuariosService) {
         this.usuariosService = usuariosService;
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<?> registrar(@RequestBody UsuariosModel usuario) {
+        try {
+            UsuariosModel nuevoUsuario = authService.registrar(usuario);
+            return ResponseEntity.status(HttpStatus.CREATED).body(nuevoUsuario);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(e.getMessage()));
+        }
     }
 
     @GetMapping
@@ -63,10 +77,15 @@ public class UsuariosController {
         return ResponseEntity.ok(usuarios);
     }
 
-    @PostMapping
-    public ResponseEntity<UsuariosModel> createUsuario(@RequestBody UsuariosModel usuario) {
-        UsuariosModel nuevoUsuario = usuariosService.create(usuario);
-        return ResponseEntity.status(HttpStatus.CREATED).body(nuevoUsuario);
+    @GetMapping("/exists/{correo}")
+    public ResponseEntity<Boolean> existsUsuarioByCorreo(@PathVariable String correo) {
+        return ResponseEntity.ok(usuariosService.existsByCorreo(correo));
+    }
+
+    @GetMapping("/pescador/{pescadorId}/perfil")
+    public ResponseEntity<UsuariosModel> getPerfilPescador(@PathVariable String pescadorId) {
+        UsuariosModel pescador = usuariosService.obtenerPerfilPescador(pescadorId);
+        return ResponseEntity.ok(pescador);
     }
 
     @PutMapping("/{id}")
@@ -87,22 +106,19 @@ public class UsuariosController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/exists/{correo}")
-    public ResponseEntity<Boolean> existsUsuarioByCorreo(@PathVariable String correo) {
-        return ResponseEntity.ok(usuariosService.existsByCorreo(correo));
-    }
-
-    @PostMapping("/login")
-    public ResponseEntity<UsuariosModel> login(@RequestBody LoginRequest loginRequest) {
-        try {
-            UsuariosModel usuario = usuariosService.login(
-                loginRequest.getCorreo(), 
-                loginRequest.getPassword(), 
-                loginRequest.getRol()
-            );
-            return ResponseEntity.ok(usuario);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    static class ErrorResponse {
+        private String mensaje;
+        
+        public ErrorResponse(String mensaje) {
+            this.mensaje = mensaje;
+        }
+        
+        public String getMensaje() {
+            return mensaje;
+        }
+        
+        public void setMensaje(String mensaje) {
+            this.mensaje = mensaje;
         }
     }
 }

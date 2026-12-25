@@ -249,3 +249,7 @@ Las mejoras recomendadas para evolucionar la aplicación son:
 - Añadir métricas de oferta, demanda y ventas.
 - Implementar pruebas unitarias, de integración y de extremo a extremo.
 - Definir automatización de despliegue y monitorización.
+
+## Derechos de autor y licencia
+
+Este proyecto está bajo la Licencia MIT - mira el archivo [LICENSE](LICENSE) para más detalles.
